@@ -824,6 +824,17 @@ async function main(): Promise<void> {
   }
   check("cloud create rejects local disk volumes as NotSupported", diskVolumesGated);
 
+  let blockPrivateGated = false;
+  try {
+    await Machine.create(
+      { image: "alpine", resources: { blockPrivate: true, allowPrivate: ["192.168.1.10/32"] } },
+      { target: "cloud", baseUrl, apiKey: "smk_test123" },
+    );
+  } catch (e) {
+    blockPrivateGated = e instanceof NotSupportedError;
+  }
+  check("cloud create rejects local block_private as NotSupported", blockPrivateGated);
+
   let syncGated = false;
   try {
     await m.sync();

@@ -733,6 +733,8 @@ type nativeResources struct {
 	Network        *bool    `json:"network,omitempty"`
 	AllowedCIDRs   []string `json:"allowed_cidrs,omitempty"`
 	AllowedHosts   []string `json:"allowed_hosts,omitempty"`
+	BlockPrivate   bool     `json:"block_private,omitempty"`
+	AllowPrivate   []string `json:"allow_private,omitempty"`
 	StorageGiB     int      `json:"storage_gib,omitempty"`
 	OverlayGiB     int      `json:"overlay_gib,omitempty"`
 	GPU            bool     `json:"gpu,omitempty"`
@@ -803,6 +805,8 @@ func toNativeConfig(name string, cfg MachineConfig) nativeMachineConfig {
 			// enforces both (CIDRs directly, hostnames via its DNS filter).
 			AllowedCIDRs:   r.AllowCIDRs,
 			AllowedHosts:   r.AllowHosts,
+			BlockPrivate:   r.BlockPrivate,
+			AllowPrivate:   r.AllowPrivate,
 			StorageGiB:     r.StorageGB,
 			OverlayGiB:     r.OverlayGB,
 			GPU:            r.GPU,

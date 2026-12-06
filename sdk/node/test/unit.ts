@@ -87,6 +87,13 @@ check('allowCidrs/allowHosts forward to the native config', () => {
   assert.deepStrictEqual(nc.resources?.allowedCidrs, ['10.0.0.0/8']);
   assert.deepStrictEqual(nc.resources?.allowedHosts, ['api.example.com']);
 });
+check('blockPrivate and allowPrivate forward to the native config', () => {
+  const nc = toNativeConfig('m', {
+    resources: { blockPrivate: true, allowPrivate: ['192.168.1.10/32'] },
+  });
+  assert.strictEqual(nc.resources?.blockPrivate, true);
+  assert.deepStrictEqual(nc.resources?.allowPrivate, ['192.168.1.10/32']);
+});
 check('an allowlist alone does not force unrestricted network', () => {
   // The engine derives scoped networking from a non-empty list; setting
   // `network: true` here would request open egress instead.

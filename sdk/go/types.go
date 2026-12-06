@@ -65,6 +65,10 @@ type ResourceSpec struct {
 	// example api.anthropic.com. Names are enforced at DNS inside the
 	// machine, so a host served from another domain (a CDN) needs its own entry.
 	AllowHosts []string
+	// BlockPrivate blocks private, internal, and link-local destinations. Local only.
+	// AllowPrivate re-opens the listed CIDRs; a non-empty list also enables BlockPrivate.
+	BlockPrivate bool
+	AllowPrivate []string
 	// StorageGB is the storage disk size in GB (default 20).
 	StorageGB int
 	// OverlayGB is the overlay disk size in GB.

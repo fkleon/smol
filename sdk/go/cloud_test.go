@@ -809,6 +809,26 @@ func TestDiskVolumesAreRejectedOnCloud(t *testing.T) {
 	}
 }
 
+func TestBlockPrivateReachesLocalEngineAndIsRejectedOnCloud(t *testing.T) {
+	cfg := MachineConfig{Resources: ResourceSpec{
+		BlockPrivate: true,
+		AllowPrivate: []string{"192.168.1.10/32"},
+	}}
+	native, err := json.Marshal(toNativeConfig("m", cfg))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(native), `"block_private":true`) ||
+		!strings.Contains(string(native), `"allow_private":["192.168.1.10/32"]`) {
+		t.Fatalf("native config = %s; want private egress policy", native)
+	}
+	_, err = Create(context.Background(), MachineConfig{Image: "alpine", Resources: cfg.Resources},
+		&ConnectOptions{Target: TargetCloud, APIKey: "smk_test123", BaseURL: "http://unused"})
+	if !errors.Is(err, ErrNotSupported) {
+		t.Fatalf("Create error = %v; want ErrNotSupported", err)
+	}
+}
+
 func TestDiskDurabilityReachesTheCloudRequestAndTheEngine(t *testing.T) {
 	isolateCloudEnv(t)
 	mock := newMockCloud()

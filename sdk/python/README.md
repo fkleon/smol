@@ -465,6 +465,20 @@ connections may need to reconnect. Both methods are awaitable on `AsyncMachine`.
 `ExecResult` has `.exit_code`, `.stdout`, `.stderr`, `.success`, `.output`, and
 `.assert_success()`.
 
+### Private-range egress blocking (local)
+
+Set `ResourceSpec(block_private=True)` to block private, internal, and
+link-local addresses. `allow_private` re-opens listed CIDRs; a non-empty list
+also enables the block. The engine validates the CIDRs. This setting is
+local-only, and a cloud create with it raises `NotSupportedError`.
+
+```python
+m = Machine.create(MachineConfig(
+    image="alpine:3.20",
+    resources=ResourceSpec(block_private=True, allow_private=["192.168.1.10/32"]),
+))
+```
+
 ### API keys the workload uses without seeing
 
 Bind a credential to the hosts it is for. The guest variable holds a

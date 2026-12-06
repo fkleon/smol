@@ -47,6 +47,11 @@ class ResourceSpec:
     restricts it to the listed hosts; names are enforced at DNS inside the
     machine, so a host served from another domain (a CDN) needs its own entry.
     Enforced on both the local and cloud targets."""
+    block_private: Optional[bool] = None
+    """Block private, internal, and link-local destinations. Local target only."""
+    allow_private: Optional[list[str]] = None
+    """CIDRs re-opened despite ``block_private``. A non-empty list enables the
+    private-range block. Local target only."""
     storage_gb: Optional[int] = None
     """Storage disk size in GB."""
     overlay_gb: Optional[int] = None

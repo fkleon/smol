@@ -554,6 +554,10 @@ def _native_config(name: str, config: MachineConfig) -> dict:
                 res["allowed_cidrs"] = list(r.allow_cidrs)
             if r.allow_hosts is not None:
                 res["allowed_hosts"] = list(r.allow_hosts)
+            if r.block_private is not None:
+                res["block_private"] = r.block_private
+            if r.allow_private is not None:
+                res["allow_private"] = list(r.allow_private)
             if r.storage_gb is not None:
                 res["storage_gib"] = r.storage_gb
             if r.overlay_gb is not None:
@@ -2892,6 +2896,12 @@ def make_transport(config: MachineConfig, conn: Optional[ConnectOptions] = None)
         if config.disk_volumes:
             raise NotSupportedError(
                 "disk volumes are local-only and are not applied on the cloud target."
+            )
+        if config.resources and (
+            config.resources.block_private or config.resources.allow_private
+        ):
+            raise NotSupportedError(
+                "block_private is local-only and is not applied on the cloud target."
             )
         if config.user is not None:
             raise NotSupportedError(

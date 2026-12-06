@@ -1072,6 +1072,8 @@ fn create_spec(
         // Hostname rules live apart from VmResources: the engine persists them
         // separately and its DNS filter enforces them at runtime.
         allowed_hosts,
+        block_private: _,
+        allow_private: _,
         storage_gib,
         overlay_gib,
         gpu,
@@ -1100,6 +1102,7 @@ fn create_spec(
         mounts,
         remote_volumes,
         disk_volumes: disk_volumes.unwrap_or_default(),
+        block_private: parsed.block_private,
         net: network.unwrap_or(false),
         network_backend: network_backend.and(parsed.network_backend),
         ports,

@@ -492,6 +492,8 @@ export function toNativeConfig(
             // enforces both (CIDRs directly, hostnames via its DNS filter).
             allowedCidrs: config.resources?.allowCidrs,
             allowedHosts: config.resources?.allowHosts,
+            blockPrivate: config.resources?.blockPrivate,
+            allowPrivate: config.resources?.allowPrivate,
             storageGib: config.resources?.storageGb,
             overlayGib: config.resources?.overlayGb,
             gpu: config.resources?.gpu,
@@ -2747,6 +2749,9 @@ export async function makeTransport(
     }
     if (config.diskVolumes?.length) {
       throw new NotSupportedError("disk volumes are local-only and are not applied on the cloud target.");
+    }
+    if (config.resources?.blockPrivate || config.resources?.allowPrivate?.length) {
+      throw new NotSupportedError("block_private is local-only and is not applied on the cloud target.");
     }
     const baseUrl = (
       conn.baseUrl ??

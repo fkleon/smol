@@ -1610,6 +1610,9 @@ func createCloud(ctx context.Context, cfg MachineConfig, c ConnectOptions) (tran
 	if len(cfg.DiskVolumes) > 0 {
 		return nil, notSupported("disk volumes are local-only and are not applied on the cloud target.")
 	}
+	if cfg.Resources.BlockPrivate || len(cfg.Resources.AllowPrivate) > 0 {
+		return nil, notSupported("block_private is local-only and is not applied on the cloud target.")
+	}
 	resources := map[string]any{"diskGb": nil}
 	if cfg.Resources.CPUs > 0 {
 		resources["cpus"] = cfg.Resources.CPUs

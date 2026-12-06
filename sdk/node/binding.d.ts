@@ -176,6 +176,10 @@ export interface VmResourcesConfig {
    * (mirrors the Python SDK and the CLI's `--allow-host`).
    */
   allowedHosts?: Array<string>
+  /** Block private, internal, and link-local destinations. */
+  blockPrivate?: boolean
+  /** CIDRs allowed despite blockPrivate; a non-empty list enables the block. */
+  allowPrivate?: Array<string>
   /** Storage disk size in GiB (default: 20). */
   storageGib?: number
   /** Overlay disk size in GiB (default: 10). */

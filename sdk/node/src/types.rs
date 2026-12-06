@@ -249,6 +249,10 @@ pub struct VmResourcesConfig {
     /// its own; the engine's DNS filter resolves and enforces it at runtime
     /// (mirrors the Python SDK and the CLI's `--allow-host`).
     pub allowed_hosts: Option<Vec<String>>,
+    /// Block private, internal, and link-local destinations.
+    pub block_private: Option<bool>,
+    /// CIDRs re-opened despite block_private. A non-empty list enables the block.
+    pub allow_private: Option<Vec<String>>,
     /// Storage disk size in GiB (default: 20).
     pub storage_gib: Option<f64>,
     /// Overlay disk size in GiB (default: 10).
@@ -486,6 +490,9 @@ impl VmResourcesConfig {
                 )))
             }
         };
+        let allow_private = self.allow_private.clone().unwrap_or_default();
+        let block_private = (self.block_private.unwrap_or(false) || !allow_private.is_empty())
+            .then_some(allow_private);
         Ok(VmResources {
             disk_durability,
             network_backend,
@@ -493,6 +500,7 @@ impl VmResourcesConfig {
             memory_mib: self.memory_mib.unwrap_or(DEFAULT_MICROVM_MEMORY_MIB),
             network: self.network.unwrap_or(false),
             allowed_cidrs: self.allowed_cidrs.clone(),
+            block_private,
             storage_gib: self.storage_gib.map(|g| g as u64),
             overlay_gib: self.overlay_gib.map(|g| g as u64),
             gpu: self.gpu.unwrap_or(false),

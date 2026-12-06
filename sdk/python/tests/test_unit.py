@@ -346,6 +346,15 @@ def test_native_config_forwards_scoped_egress():
     assert res["allowed_hosts"] == ["api.example.com"]
 
 
+def test_native_config_forwards_block_private_and_allow_private():
+    cfg = MachineConfig(
+        resources=ResourceSpec(block_private=True, allow_private=["192.168.1.10/32"])
+    )
+    res = _native_config("m", cfg)["resources"]
+    assert res["block_private"] is True
+    assert res["allow_private"] == ["192.168.1.10/32"]
+
+
 def test_native_config_forwards_image():
     cfg = MachineConfig(image="python:3.12-slim")
     assert _native_config("m", cfg)["image"] == "python:3.12-slim"

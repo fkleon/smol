@@ -566,6 +566,17 @@ fn create_spec_from_config(
                     spec.allowed_hosts = Some(v.extract()?);
                 }
             }
+            let block_private: bool = match rd.get_item("block_private")? {
+                Some(v) if !v.is_none() => v.extract()?,
+                _ => false,
+            };
+            let allow_private: Vec<String> = match rd.get_item("allow_private")? {
+                Some(v) if !v.is_none() => v.extract()?,
+                _ => Vec::new(),
+            };
+            if block_private || !allow_private.is_empty() {
+                spec.block_private = Some(allow_private);
+            }
             if let Some(v) = rd.get_item("storage_gib")? {
                 if !v.is_none() {
                     spec.storage_gb = Some(v.extract()?);

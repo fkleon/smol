@@ -35,6 +35,10 @@ export interface ResourceSpec {
    * Enforced on both the local and cloud targets.
    */
   allowHosts?: string[];
+  /** Block private, internal, and link-local destinations. Local only. */
+  blockPrivate?: boolean;
+  /** CIDRs allowed despite `blockPrivate`; a non-empty list enables the block. Local only. */
+  allowPrivate?: string[];
   /** Storage disk size in GB (default: 20). */
   storageGb?: number;
   /** Overlay disk size in GB (default: 10). */

@@ -140,6 +140,22 @@ or `SMOL_CLOUD_TOKEN`), and the local engine otherwise. A library embedding
 the SDK should set the target explicitly. On the cloud target the key falls
 back to the session `smol auth login` stored.
 
+### Private-range egress blocking (local)
+
+Set `BlockPrivate` to deny private, internal, and link-local destinations.
+`AllowPrivate` adds CIDR exceptions; a non-empty exception list also enables
+the block. The engine validates the CIDRs. This setting is local-only, and a
+cloud create with it returns `ErrNotSupported`.
+
+```go
+cfg := smol.MachineConfig{
+	Resources: smol.ResourceSpec{
+		BlockPrivate: true,
+		AllowPrivate: []string{"192.168.1.10/32"},
+	},
+}
+```
+
 ### Credentials
 
 Bind a credential to the hosts it is for. The guest variable holds a

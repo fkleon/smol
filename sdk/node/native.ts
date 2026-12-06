@@ -44,6 +44,8 @@ export interface NativeResources {
   network?: boolean | undefined;
   allowedCidrs?: string[] | undefined;
   allowedHosts?: string[] | undefined;
+  blockPrivate?: boolean | undefined;
+  allowPrivate?: string[] | undefined;
   storageGib?: number | undefined;
   overlayGib?: number | undefined;
   gpu?: boolean | undefined;

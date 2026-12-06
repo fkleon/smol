@@ -337,6 +337,20 @@ const session = await Machine.restoreCheckpoint('prepared.smolcheckpoint', 'sess
   allow lists on the host. A restored machine keeps its checkpoint's backend, so
   an allow list on a TSI checkpoint is refused rather than left unenforced.
 
+### Private-range egress blocking (local)
+
+Set `resources.blockPrivate` to block private, internal, and link-local
+addresses. `resources.allowPrivate` re-opens listed CIDRs; a non-empty list
+also enables the block. The engine validates the CIDRs. This setting is
+local-only, and a cloud create with it throws `NotSupportedError`.
+
+```ts
+const m = await Machine.create({
+  image: 'alpine:3.20',
+  resources: { blockPrivate: true, allowPrivate: ['192.168.1.10/32'] },
+}, { target: 'local' });
+```
+
 ### API keys the workload uses without seeing
 
 Bind a credential to the hosts it is for. The guest variable holds a
