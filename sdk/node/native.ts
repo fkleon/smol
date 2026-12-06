@@ -61,6 +61,7 @@ export interface NativeMachineConfig {
   workdir?: string | undefined;
   user?: string | undefined;
   mounts?: NativeHostMount[] | undefined;
+  diskVolumes?: string[] | undefined;
   ports?: NativePortMapping[] | undefined;
   resources?: NativeResources | undefined;
   persistent?: boolean | undefined;

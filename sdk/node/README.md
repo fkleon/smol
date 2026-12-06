@@ -230,6 +230,25 @@ try {
 }
 ```
 
+For nested Docker or Podman, use `diskVolumes` to put data paths on the local
+machine's ext4 storage disk. These are guest paths, not host mounts, and their
+data survives stop/start:
+
+```ts
+const dind = await Machine.create({
+  image: 'docker:dind',
+  diskVolumes: ['/var/lib/docker', '/var/lib/containerd'],
+}, { target: 'local' });
+try {
+  // Use the machine.
+} finally {
+  await dind.delete();
+}
+```
+
+Disk volumes are local-only. A cloud create with `diskVolumes` throws
+`NotSupportedError` instead of silently ignoring them.
+
 ## API
 
 `await machine.pause()` saves execution durably and stops the VM;

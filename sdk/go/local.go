@@ -750,6 +750,7 @@ type nativeMachineConfig struct {
 	Workdir     string             `json:"workdir,omitempty"`
 	User        string             `json:"user,omitempty"`
 	Mounts      []nativeMount      `json:"mounts,omitempty"`
+	DiskVolumes []string           `json:"disk_volumes,omitempty"`
 	Ports       []nativePort       `json:"ports,omitempty"`
 	Resources   nativeResources    `json:"resources"`
 	Persistent  bool               `json:"persistent"`
@@ -786,13 +787,14 @@ func toNativeConfig(name string, cfg MachineConfig) nativeMachineConfig {
 		mounts[i] = nativeMount(m)
 	}
 	return nativeMachineConfig{
-		Name:    name,
-		Image:   cfg.Image,
-		Env:     envList(cfg.Env),
-		Workdir: cfg.Workdir,
-		User:    cfg.User,
-		Mounts:  mounts,
-		Ports:   nativePorts(cfg.Ports),
+		Name:        name,
+		Image:       cfg.Image,
+		Env:         envList(cfg.Env),
+		Workdir:     cfg.Workdir,
+		User:        cfg.User,
+		Mounts:      mounts,
+		DiskVolumes: cfg.DiskVolumes,
+		Ports:       nativePorts(cfg.Ports),
 		Resources: nativeResources{
 			CPUs:      r.CPUs,
 			MemoryMiB: r.MemoryMB,

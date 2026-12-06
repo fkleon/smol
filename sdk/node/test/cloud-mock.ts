@@ -813,6 +813,17 @@ async function main(): Promise<void> {
   }
   check("cloud create rejects host mounts as NotSupported", mountsGated);
 
+  let diskVolumesGated = false;
+  try {
+    await Machine.create(
+      { image: "alpine", diskVolumes: ["/var/lib/docker"] },
+      { target: "cloud", baseUrl, apiKey: "smk_test123" },
+    );
+  } catch (e) {
+    diskVolumesGated = e instanceof NotSupportedError;
+  }
+  check("cloud create rejects local disk volumes as NotSupported", diskVolumesGated);
+
   let syncGated = false;
   try {
     await m.sync();

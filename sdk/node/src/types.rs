@@ -44,6 +44,8 @@ pub struct MachineConfig {
     pub user: Option<String>,
     /// Host directories to mount into the VM.
     pub mounts: Option<Vec<HostMountConfig>>,
+    /// Guest paths backed by the machine's storage disk.
+    pub disk_volumes: Option<Vec<String>>,
     /// Port mappings from host to guest.
     pub ports: Option<Vec<PortMappingConfig>>,
     /// VM resource allocation.

@@ -239,6 +239,9 @@ export interface MachineConfig {
   image?: string;
   /** Host directories to mount. (local) */
   mounts?: MountSpec[];
+  /** Guest paths backed by the machine's storage disk, e.g. `/var/lib/docker`.
+   *  Local only; these are not host-directory mounts. */
+  diskVolumes?: string[];
   /** Port mappings. On cloud, the guest port is published and the control plane
    *  allocates the host port; readiness includes that published port accepting
    *  connections. */

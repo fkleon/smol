@@ -534,6 +534,11 @@ fn create_spec_from_config(
     // smol-node's `to_vm_resources`). `network`/`cpus`/`memory_mib` are
     // load-bearing — without `network=true` the guest can't pull images.
     let mut spec = smolvm::machine_spec::CreateSpec::default();
+    if let Some(v) = config.get_item("disk_volumes")? {
+        if !v.is_none() {
+            spec.disk_volumes = v.extract()?;
+        }
+    }
     if let Some(r) = config.get_item("resources")? {
         if let Ok(rd) = r.downcast::<PyDict>() {
             if let Some(v) = rd.get_item("cpus")? {

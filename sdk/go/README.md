@@ -62,6 +62,27 @@ in a separate `smol-vmm` helper, confined by seccomp and Landlock on Linux.
 
 ## Usage
 
+### Guest disk volumes (local)
+
+Use `DiskVolumes` for guest paths backed by the machine's storage disk. This is
+useful for nested Docker or Podman, whose data directories need ext4 storage.
+These paths are not host mounts and their contents survive stop/start.
+
+```go
+m, err := smol.Create(ctx, smol.MachineConfig{
+	Name:        "dind",
+	Image:       "docker:dind",
+	DiskVolumes: []string{"/var/lib/docker", "/var/lib/containerd"},
+}, &smol.ConnectOptions{Target: smol.TargetLocal})
+if err != nil {
+	return err
+}
+defer m.Delete(context.Background())
+```
+
+Disk volumes are local-only. A cloud create with `DiskVolumes` returns
+`ErrNotSupported` instead of silently ignoring them.
+
 ```go
 // Commands. Ending ctx kills the command and returns ctx's error.
 r, err := m.Exec(ctx, []string{"sh", "-c", "echo $GREETING"},

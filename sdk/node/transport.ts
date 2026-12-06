@@ -480,6 +480,7 @@ export function toNativeConfig(
       readOnly: m.readOnly ?? m.readonly,
       staged: m.staged,
     })),
+    diskVolumes: config.diskVolumes,
     ports: config.ports?.map((p) => ({ host: p.host, guest: p.guest })),
     resources:
       config.resources || config.network !== undefined
@@ -2743,6 +2744,9 @@ export async function makeTransport(
         "host mounts are local-only and are not applied on the cloud target; " +
           "use cloud volumes for persistent storage instead.",
       );
+    }
+    if (config.diskVolumes?.length) {
+      throw new NotSupportedError("disk volumes are local-only and are not applied on the cloud target.");
     }
     const baseUrl = (
       conn.baseUrl ??

@@ -553,6 +553,13 @@ def test_native_config_forwards_staged_mount_mode():
     ]
 
 
+def test_native_config_forwards_guest_disk_volumes_separately():
+    cfg = MachineConfig(disk_volumes=["/var/lib/docker", "/var/lib/containerd"])
+    native = _native_config("m", cfg)
+    assert native["disk_volumes"] == ["/var/lib/docker", "/var/lib/containerd"]
+    assert "mounts" not in native
+
+
 def test_rollout_adapter_digest_matches_engine_contract():
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)

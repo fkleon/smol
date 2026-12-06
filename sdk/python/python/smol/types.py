@@ -150,6 +150,7 @@ class MachineConfig:
     command: Optional[list[str]] = None
     """Workload argv overriding the image entrypoint/CMD."""
     mounts: Optional[list[MountSpec]] = None
+    """Host directories or remote volumes mounted into the guest."""
     ports: Optional[list[PortSpec]] = None
     resources: Optional[ResourceSpec] = None
     network: Optional[bool] = None
@@ -206,6 +207,10 @@ class MachineConfig:
     """Run the workload as this user: a name from the image or a numeric
     ``uid[:gid]``. Overrides the image's USER, so a workload can match the owner
     of a mounted host directory."""
+    disk_volumes: Optional[list[str]] = None
+    """Guest paths backed by the machine's storage disk, such as
+    ``["/var/lib/docker", "/var/lib/containerd"]``. Local only; these are
+    not host-directory mounts."""
 
     def __post_init__(self) -> None:
         # Native/cloud transports retain the compatibility `forkable` field.

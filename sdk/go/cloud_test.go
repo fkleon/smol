@@ -788,6 +788,27 @@ func TestCloudCLISession(t *testing.T) {
 	}
 }
 
+func TestDiskVolumesReachTheLocalEngineConfig(t *testing.T) {
+	cfg := MachineConfig{DiskVolumes: []string{"/var/lib/docker", "/var/lib/containerd"}}
+	native, err := json.Marshal(toNativeConfig("m", cfg))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(native), `"disk_volumes":["/var/lib/docker","/var/lib/containerd"]`) {
+		t.Fatalf("native config = %s; want disk_volumes", native)
+	}
+}
+
+func TestDiskVolumesAreRejectedOnCloud(t *testing.T) {
+	_, err := Create(context.Background(), MachineConfig{
+		Image:       "alpine",
+		DiskVolumes: []string{"/var/lib/docker"},
+	}, &ConnectOptions{Target: TargetCloud, APIKey: "smk_test123", BaseURL: "http://unused"})
+	if !errors.Is(err, ErrNotSupported) {
+		t.Fatalf("Create error = %v; want ErrNotSupported", err)
+	}
+}
+
 func TestDiskDurabilityReachesTheCloudRequestAndTheEngine(t *testing.T) {
 	isolateCloudEnv(t)
 	mock := newMockCloud()

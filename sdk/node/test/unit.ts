@@ -195,6 +195,13 @@ check('forwards staged mount mode to the local engine', () => {
     { source: '/host/work', target: '/work', readOnly: undefined, staged: true },
   ]);
 });
+check('forwards guest disk volumes separately from host mounts', () => {
+  const cfg = toNativeConfig('m', {
+    diskVolumes: ['/var/lib/docker', '/var/lib/containerd'],
+  });
+  assert.deepStrictEqual(cfg.diskVolumes, ['/var/lib/docker', '/var/lib/containerd']);
+  assert.strictEqual(cfg.mounts, undefined);
+});
 
 check('rollout adapter digest matches the engine contract', () => {
   const dir = mkdtempSync(join(tmpdir(), 'smol-rollout-unit-'));

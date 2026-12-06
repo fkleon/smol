@@ -28,6 +28,8 @@ export interface MachineConfig {
   user?: string
   /** Host directories to mount into the VM. */
   mounts?: Array<HostMountConfig>
+  /** Guest paths backed by the machine's storage disk. */
+  diskVolumes?: Array<string>
   /** Port mappings from host to guest. */
   ports?: Array<PortMappingConfig>
   /** VM resource allocation. */

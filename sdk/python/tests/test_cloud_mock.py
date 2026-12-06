@@ -871,6 +871,15 @@ def main() -> int:
             check("cloud create rejects host mounts", True)
 
         try:
+            Machine.create(
+                MachineConfig(image="alpine:3.20", disk_volumes=["/var/lib/docker"]),
+                ConnectOptions(target="cloud", base_url=base, api_key="smk_testkey"),
+            )
+            check("cloud create rejects local disk volumes", False, "did not raise")
+        except NotSupportedError:
+            check("cloud create rejects local disk volumes", True)
+
+        try:
             m.sync()
             check("cloud sync is gated as NotSupported", False, "did not raise")
         except NotSupportedError:

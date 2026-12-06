@@ -1607,6 +1607,9 @@ func createCloud(ctx context.Context, cfg MachineConfig, c ConnectOptions) (tran
 		return nil, notSupported("host mounts are local-only and are not applied on the cloud target; " +
 			"use cloud volumes for persistent storage instead.")
 	}
+	if len(cfg.DiskVolumes) > 0 {
+		return nil, notSupported("disk volumes are local-only and are not applied on the cloud target.")
+	}
 	resources := map[string]any{"diskGb": nil}
 	if cfg.Resources.CPUs > 0 {
 		resources["cpus"] = cfg.Resources.CPUs

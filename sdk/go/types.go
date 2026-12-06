@@ -278,6 +278,9 @@ type MachineConfig struct {
 	Image string
 	// Mounts are host directories to mount. Local only.
 	Mounts []MountSpec
+	// DiskVolumes are guest paths backed by the machine's storage disk, such
+	// as /var/lib/docker. Local only; these are not host-directory mounts.
+	DiskVolumes []string
 	// Ports to publish. On the cloud the guest port is published and the
 	// control plane allocates the host port.
 	Ports []PortSpec

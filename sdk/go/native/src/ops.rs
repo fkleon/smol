@@ -329,6 +329,8 @@ struct MachineConfig {
     #[serde(default)]
     mounts: Vec<MountConfig>,
     #[serde(default)]
+    disk_volumes: Vec<String>,
+    #[serde(default)]
     ports: Vec<PortConfig>,
     #[serde(default)]
     resources: ResourcesConfig,
@@ -780,7 +782,8 @@ fn create(c: MachineConfig) -> CallResult {
         mount.staged = staged;
         mounts.push(mount);
     }
-    let resources = vm_resources(&c.resources)?;
+    let mut resources = vm_resources(&c.resources)?;
+    resources.disk_volumes = c.disk_volumes;
     // A binding without a value reads this process's variable at each start,
     // as in the other SDKs; values given are held in this process's memory.
     let (credentials, credential_values) = credential_policy(c.credentials);

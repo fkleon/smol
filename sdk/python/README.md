@@ -81,6 +81,27 @@ finally:
     m.delete()
 ```
 
+### Guest disk volumes (local)
+
+Use `disk_volumes` for guest paths backed by the machine's ext4 storage disk.
+This supports nested Docker or Podman data directories. These are not host mounts,
+and their data survives stop/start.
+
+```python
+from smol import Machine, MachineConfig
+
+with Machine.create(MachineConfig(
+    name="dind",
+    image="docker:dind",
+    disk_volumes=["/var/lib/docker", "/var/lib/containerd"],
+)) as m:
+    # Use the machine.
+    pass
+```
+
+Disk volumes are local-only. A cloud create with `disk_volumes` raises
+`NotSupportedError` instead of silently ignoring them.
+
 ### Find local machines across processes
 
 Create a labeled persistent machine and find it later through the shared host database,

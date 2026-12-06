@@ -530,6 +530,8 @@ def _native_config(name: str, config: MachineConfig) -> dict:
             }
             for m in config.mounts
         ]
+    if config.disk_volumes:
+        cfg["disk_volumes"] = list(config.disk_volumes)
     if config.ports:
         cfg["ports"] = [{"host": p.host, "guest": p.guest} for p in config.ports]
     if config.credentials:
@@ -2886,6 +2888,10 @@ def make_transport(config: MachineConfig, conn: Optional[ConnectOptions] = None)
             raise NotSupportedError(
                 "host mounts are local-only and are not applied on the cloud target; "
                 "use cloud volumes for persistent storage instead."
+            )
+        if config.disk_volumes:
+            raise NotSupportedError(
+                "disk volumes are local-only and are not applied on the cloud target."
             )
         if config.user is not None:
             raise NotSupportedError(
