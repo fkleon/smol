@@ -8,8 +8,9 @@ use crate::error::{Error, ErrorKind, Result};
 
 /// A credential the workload uses without ever seeing it, like the CLI's
 /// `--credential`. The guest variable `env_var` holds a placeholder; the real
-/// value is substituted only in the headers of HTTPS requests to `hosts`, so no
-/// other destination can receive it.
+/// value is used only in HTTPS request headers to `hosts`. `set_header` can
+/// inject the whole value into a named header even when the workload does not
+/// send a placeholder there. No other destination can receive it.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Credential {
     /// Binding name: 1-64 lowercase letters, digits, `-` and `_`. On the cloud
@@ -27,6 +28,8 @@ pub struct Credential {
     /// HTTP methods the value may be used with. Every method when empty.
     /// Local only.
     pub methods: Vec<String>,
+    /// Inject the whole credential value into this request header. Local only.
+    pub set_header: Option<String>,
 }
 
 impl Credential {
@@ -42,6 +45,7 @@ impl Credential {
             hosts: hosts.into_iter().map(Into::into).collect(),
             value: None,
             methods: Vec::new(),
+            set_header: None,
         }
     }
 
@@ -60,6 +64,13 @@ impl Credential {
         self.methods = methods.into_iter().map(Into::into).collect();
         self
     }
+
+    /// Set a request header to the credential value for every allowed request.
+    /// Local only; the cloud credential API does not expose header injection.
+    pub fn set_header(mut self, header: impl Into<String>) -> Self {
+        self.set_header = Some(header.into());
+        self
+    }
 }
 
 impl std::fmt::Debug for Credential {
@@ -70,6 +81,7 @@ impl std::fmt::Debug for Credential {
             .field("hosts", &self.hosts)
             .field("value", &self.value.as_ref().map(|_| "<redacted>"))
             .field("methods", &self.methods)
+            .field("set_header", &self.set_header)
             .finish()
     }
 }
@@ -439,7 +451,13 @@ impl MachineConfig {
         }
         // The flag carries no method list; a restricted binding goes through
         // a Smolfile, which never holds the value.
-        for credential in self.credentials.iter().filter(|c| c.methods.is_empty()) {
+        // The flag cannot express method restrictions or header injection;
+        // those credentials are carried by a temporary Smolfile instead.
+        for credential in self
+            .credentials
+            .iter()
+            .filter(|c| c.methods.is_empty() && c.set_header.is_none())
+        {
             args.push("--credential".into());
             args.push(format!(
                 "{}={}@{}",
@@ -523,9 +541,9 @@ impl MachineConfig {
             .collect()
     }
 
-    /// A Smolfile declaring the credentials that restrict their methods,
-    /// which the `--credential` flag cannot express. It names hosts and
-    /// methods only; values never go in it.
+    /// A Smolfile declaring credentials that use method restrictions or
+    /// header injection, which `--credential` cannot express. Values never
+    /// go in it.
     pub(crate) fn credential_smolfile(&self) -> Option<String> {
         let quote = |s: &str| serde_json::to_string(s).unwrap_or_default();
         let list = |items: &[String]| {
@@ -541,14 +559,23 @@ impl MachineConfig {
         let entries: Vec<String> = self
             .credentials
             .iter()
-            .filter(|c| !c.methods.is_empty())
+            .filter(|c| !c.methods.is_empty() || c.set_header.is_some())
             .map(|c| {
+                let methods = if c.methods.is_empty() {
+                    String::new()
+                } else {
+                    format!("methods = {}\n", list(&c.methods))
+                };
+                let set_header = c
+                    .set_header
+                    .as_ref()
+                    .map(|header| format!("set_header = {}\n", quote(header)))
+                    .unwrap_or_default();
                 format!(
-                    "[[network.credentials]]\nname = {}\nenvironment_variable = {}\nallowed_hosts = {}\nmethods = {}\n",
+                    "[[network.credentials]]\nname = {}\nenvironment_variable = {}\nallowed_hosts = {}\n{methods}{set_header}",
                     quote(&c.name),
                     quote(&c.env_var),
                     list(&c.hosts),
-                    list(&c.methods)
                 )
             })
             .collect();
@@ -608,6 +635,17 @@ impl MachineConfig {
                 format!(
                     "credential \"{}\": methods are enforced on the local target only; \
                      omit them for a cloud machine",
+                    credential.name
+                ),
+            ));
+        }
+
+        if let Some(credential) = self.credentials.iter().find(|c| c.set_header.is_some()) {
+            return Err(Error::new(
+                ErrorKind::NotSupported,
+                format!(
+                    "credential \"{}\": set_header is enforced on the local target only; \
+                     omit it for a cloud machine",
                     credential.name
                 ),
             ));
@@ -1090,6 +1128,23 @@ mod tests {
     }
 
     #[test]
+    fn set_header_goes_through_a_smolfile_without_the_value() {
+        let config = MachineBuilder::new("header")
+            .image("alpine")
+            .credential(
+                Credential::new("gogs", "GOGS_AUTH", ["git.example.com"])
+                    .value("Basic token")
+                    .set_header("authorization"),
+            )
+            .build();
+        let smolfile = config.credential_smolfile().expect("header binding needs a Smolfile");
+        assert!(smolfile.contains(r#"set_header = "authorization""#), "{smolfile}");
+        assert!(!smolfile.contains("Basic token"), "{smolfile}");
+        let (args, _) = config.into_local_args().unwrap();
+        assert!(!args.join(" ").contains("gogs="), "{args:?}");
+    }
+
+    #[test]
     fn a_method_restriction_goes_through_a_smolfile_without_the_value() {
         let smolfile = credentialed()
             .credential_smolfile()
@@ -1136,6 +1191,18 @@ mod tests {
         assert_eq!(request.credentials, vec!["notion", "stored"]);
 
         let error = credentialed().into_cloud_request().unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::NotSupported);
+
+        let error = MachineBuilder::new("header")
+            .image("alpine")
+            .credential(
+                Credential::new("gogs", "GOGS_AUTH", ["git.example.com"])
+                    .value("Basic token")
+                    .set_header("authorization"),
+            )
+            .build()
+            .into_cloud_request()
+            .unwrap_err();
         assert_eq!(error.kind(), ErrorKind::NotSupported);
     }
 

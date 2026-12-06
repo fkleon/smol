@@ -763,17 +763,21 @@ type nativeMachineConfig struct {
 }
 
 type nativeCredential struct {
-	Name    string   `json:"name"`
-	EnvVar  string   `json:"env_var"`
-	Hosts   []string `json:"hosts"`
-	Methods []string `json:"methods,omitempty"`
-	Value   *string  `json:"value,omitempty"`
+	Name      string   `json:"name"`
+	EnvVar    string   `json:"env_var"`
+	Hosts     []string `json:"hosts"`
+	Methods   []string `json:"methods,omitempty"`
+	Value     *string  `json:"value,omitempty"`
+	SetHeader string   `json:"set_header,omitempty"`
 }
 
 func nativeCredentials(credentials []CredentialSpec) []nativeCredential {
 	out := make([]nativeCredential, len(credentials))
 	for i, c := range credentials {
-		out[i] = nativeCredential{Name: c.Name, EnvVar: c.EnvVar, Hosts: c.Hosts, Methods: c.Methods}
+		out[i] = nativeCredential{
+			Name: c.Name, EnvVar: c.EnvVar, Hosts: c.Hosts,
+			Methods: c.Methods, SetHeader: c.SetHeader,
+		}
 		if c.Value != "" {
 			value := c.Value
 			out[i].Value = &value

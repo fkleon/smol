@@ -358,6 +358,8 @@ struct CredentialConfig {
     methods: Vec<String>,
     #[serde(default)]
     value: Option<String>,
+    #[serde(default)]
+    set_header: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -396,7 +398,7 @@ fn credential_policy(
                     .map(|host| host.trim().to_ascii_lowercase())
                     .collect(),
                 injection_location: Default::default(),
-                set_header: None,
+                set_header: c.set_header,
                 methods: if c.methods.is_empty() {
                     smolvm_protocol::credentials::DEFAULT_METHODS
                         .iter()

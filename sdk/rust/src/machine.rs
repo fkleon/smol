@@ -1154,8 +1154,9 @@ impl Machine {
     /// binding stops being substituted, with no restart.
     ///
     /// Locally a binding's `value` reaches only the engine processes this SDK
-    /// runs, and methods are fixed at create; a machine that booted with no
-    /// bindings takes them from its next start. Needs engine 1.36.1 or newer.
+    /// runs, and methods and `set_header` are fixed at create; a machine that
+    /// booted with no bindings takes them from its next start. Needs engine
+    /// 1.36.1 or newer.
     /// On the cloud each `value` is stored for your account first, and a
     /// binding without one uses the credential already stored.
     pub fn set_credentials(&self, credentials: &[crate::config::Credential]) -> Result<()> {

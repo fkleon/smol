@@ -476,6 +476,11 @@ fn credential_policy(
             .filter(|v| !v.is_none())
             .map(|v| v.extract())
             .transpose()?;
+        let set_header: Option<String> = entry
+            .get_item("set_header")?
+            .filter(|v| !v.is_none())
+            .map(|v| v.extract())
+            .transpose()?;
         if let Some(value) = entry.get_item("value")?.filter(|v| !v.is_none()) {
             values.insert(name.clone(), value.extract::<String>()?);
         }
@@ -486,7 +491,7 @@ fn credential_policy(
                 .map(|host| host.trim().to_ascii_lowercase())
                 .collect(),
             injection_location: Default::default(),
-            set_header: None,
+            set_header,
             methods: methods.unwrap_or_else(|| {
                 smolvm_protocol::credentials::DEFAULT_METHODS
                     .iter()

@@ -887,6 +887,20 @@ async function main(): Promise<void> {
     methodsRefused && seen.credentialPuts.length === 0,
     `${methodsRefused} ${JSON.stringify(seen.credentialPuts)}`,
   );
+  let headerInjectionRefused = false;
+  try {
+    await Machine.create(
+      { image: "alpine", credentials: [{ name: "gh", envVar: "GH", hosts: ["github.com"], setHeader: "authorization", value: "Basic token" }] },
+      { target: "cloud", baseUrl, apiKey: "smk_test123" },
+    );
+  } catch (e) {
+    headerInjectionRefused = e instanceof NotSupportedError;
+  }
+  check(
+    "setHeader is refused on the cloud before anything is stored",
+    headerInjectionRefused && seen.credentialPuts.length === 0,
+    `${headerInjectionRefused} ${JSON.stringify(seen.credentialPuts)}`,
+  );
 
   // Published ports ARE a cloud feature: create sends only the guest port; the
   // control plane allocates the node host port. (Contrast: host mounts above.)

@@ -927,9 +927,13 @@ type storedCredential struct {
 
 // storeCloudCredentials stores each credential that carries a value for the
 // account, so a machine can bind it by name. The cloud enforces hosts but not
-// methods, so a method restriction is refused rather than silently dropped.
+// methods or set_header, so local-only restrictions are refused rather than
+// silently dropped.
 func storeCloudCredentials(ctx context.Context, conn cloudConn, credentials []CredentialSpec) error {
 	for _, c := range credentials {
+		if c.SetHeader != "" {
+			return notSupported(fmt.Sprintf("credential %q: set_header is enforced on the local target only; omit it for a cloud machine.", c.Name))
+		}
 		if len(c.Methods) > 0 {
 			return notSupported(fmt.Sprintf("credential %q: methods are enforced on the local target only; omit them for a cloud machine.", c.Name))
 		}

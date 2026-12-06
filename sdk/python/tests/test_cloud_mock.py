@@ -967,6 +967,23 @@ def main() -> int:
         check("a method restriction is refused on the cloud before anything is stored",
               refused and captured["credential_puts"] == [],
               f"{refused} {captured['credential_puts']}")
+        captured["credential_puts"] = []
+        try:
+            Machine.create(
+                MachineConfig(image="alpine:3.20", credentials=[
+                    CredentialSpec(
+                        name="gh", env_var="GH", hosts=["github.com"],
+                        value="Basic token", set_header="authorization",
+                    )
+                ]),
+                ConnectOptions(target="cloud", base_url=base, api_key="smk_testkey"),
+            )
+            header_refused = False
+        except NotSupportedError:
+            header_refused = True
+        check("set_header is refused on the cloud before anything is stored",
+              header_refused and captured["credential_puts"] == [],
+              f"{header_refused} {captured['credential_puts']}")
 
         # Published ports ARE a cloud feature: create sends only the guest port;
         # the control plane allocates the node host port. (Contrast: mounts above.)

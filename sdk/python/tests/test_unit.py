@@ -286,6 +286,7 @@ def test_native_config_forwards_credentials_with_their_value():
                 env_var="NOTION_API_KEY",
                 hosts=["api.notion.com", "files.notion.com"],
                 value="secret_x",
+                set_header="authorization",
             ),
             CredentialSpec(
                 name="github", env_var="GITHUB_TOKEN", hosts=["api.github.com"], methods=["GET", "HEAD"]
@@ -299,6 +300,7 @@ def test_native_config_forwards_credentials_with_their_value():
             "hosts": ["api.notion.com", "files.notion.com"],
             "methods": None,
             "value": "secret_x",
+            "set_header": "authorization",
         },
         {
             "name": "github",

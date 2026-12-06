@@ -455,16 +455,19 @@ def _ports_from_native(ports: "list[tuple[int, int, str]]") -> "list[PublishedPo
 
 def _native_credentials(credentials: "list[CredentialSpec]") -> "list[dict[str, Any]]":
     """Credentials as the native module takes them."""
-    return [
-        {
-            "name": c.name,
-            "env_var": c.env_var,
-            "hosts": list(c.hosts),
-            "methods": list(c.methods) if c.methods is not None else None,
-            "value": c.value,
+    result = []
+    for credential in credentials:
+        item = {
+            "name": credential.name,
+            "env_var": credential.env_var,
+            "hosts": list(credential.hosts),
+            "methods": list(credential.methods) if credential.methods is not None else None,
+            "value": credential.value,
         }
-        for c in credentials
-    ]
+        if credential.set_header is not None:
+            item["set_header"] = credential.set_header
+        result.append(item)
+    return result
 
 
 def _store_cloud_credentials(
@@ -472,9 +475,14 @@ def _store_cloud_credentials(
 ) -> None:
     """Store each credential that carries a value for the account, so a cloud
     machine can bind it by name. One without a value refers to a credential
-    already stored. The cloud enforces hosts but not methods, so a method
-    restriction is refused rather than silently dropped."""
+    already stored. The cloud enforces hosts but not methods or set_header, so
+    local-only restrictions are refused rather than silently dropped."""
     for credential in credentials or []:
+        if credential.set_header is not None:
+            raise NotSupportedError(
+                f'credential "{credential.name}": set_header is enforced on the local '
+                "target only; omit it for a cloud machine."
+            )
         if credential.methods:
             raise NotSupportedError(
                 f'credential "{credential.name}": methods are enforced on the local '

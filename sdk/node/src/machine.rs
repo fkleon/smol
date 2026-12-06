@@ -1146,7 +1146,7 @@ fn credential_policy(
                     .map(|host| host.trim().to_ascii_lowercase())
                     .collect(),
                 injection_location: Default::default(),
-                set_header: None,
+                set_header: config.set_header,
                 methods: config.methods.unwrap_or_else(|| {
                     smolvm_protocol::credentials::DEFAULT_METHODS
                         .iter()

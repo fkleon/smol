@@ -208,8 +208,9 @@ export interface AssignOptions {
 /**
  * A credential the workload uses without ever seeing it, like the CLI's
  * `--credential`. The guest variable `envVar` holds a placeholder; the real
- * value is substituted only in the headers of HTTPS requests to `hosts`, so
- * no other destination can receive it.
+ * value is used only in HTTPS request headers to `hosts`. `setHeader` can
+ * inject the whole value into a named header even when the workload does not
+ * send a placeholder there. No other destination can receive it.
  */
 export interface CredentialSpec {
   /** Binding name: 1-64 lowercase letters, digits, `-` and `_`. On the cloud
@@ -231,6 +232,8 @@ export interface CredentialSpec {
   /** HTTP methods the value may be used with, e.g. `["GET", "HEAD"]` for a
    *  read-only token. Every method when omitted. (local) */
   methods?: string[];
+  /** Inject the whole credential value into this request header. Local only. */
+  setHeader?: string;
 }
 
 export interface MachineConfig {

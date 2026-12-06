@@ -355,7 +355,10 @@ const m = await Machine.create({
 
 Bind a credential to the hosts it is for. The guest variable holds a
 placeholder, and the real value is substituted only in the headers of HTTPS
-requests to those hosts:
+requests to those hosts. For the local target, `setHeader` can inject the whole
+credential value into a named header on each allowed request, even if the
+workload does not send that header. The cloud API does not support `setHeader`;
+the SDK rejects it on cloud rather than dropping it:
 
 ```ts
 const machine = await Machine.create({
@@ -366,6 +369,13 @@ const machine = await Machine.create({
       envVar: 'NOTION_API_KEY',
       hosts: ['api.notion.com', 'files.notion.com'],
       value: process.env.NOTION_API_KEY,
+    },
+    {
+      name: 'gogs',
+      envVar: 'GOGS_AUTH',
+      hosts: ['git.example.com'],
+      value: process.env.GOGS_AUTH,
+      setHeader: 'authorization', // full value, for example "Basic …"
     },
   ],
 });

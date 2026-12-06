@@ -414,14 +414,20 @@ export function resolveBranchable(config: MachineConfig): boolean | undefined {
 /**
  * Store each credential that carries a value for the account, so a cloud
  * machine can bind it by name. A credential without a value refers to one
- * already stored. The cloud enforces hosts but not methods, so a method
- * restriction is refused rather than silently dropped.
+ * already stored. The cloud enforces hosts but not methods or setHeader, so
+ * local-only restrictions are refused rather than silently dropped.
  */
 async function storeCloudCredentials(
   conn: CloudConn,
   credentials: CredentialSpec[] | undefined,
 ): Promise<void> {
   for (const credential of credentials ?? []) {
+    if (credential.setHeader !== undefined) {
+      throw new NotSupportedError(
+        `credential "${credential.name}": setHeader is enforced on the local target only; ` +
+          "omit setHeader for a cloud machine.",
+      );
+    }
     if (credential.methods?.length) {
       throw new NotSupportedError(
         `credential "${credential.name}": methods are enforced on the local target only; ` +
@@ -445,7 +451,14 @@ async function storeCloudCredentials(
 }
 
 function toNativeCredential(c: CredentialSpec): NativeCredential {
-  return { name: c.name, envVar: c.envVar, hosts: c.hosts, methods: c.methods, value: c.value };
+  return {
+    name: c.name,
+    envVar: c.envVar,
+    hosts: c.hosts,
+    methods: c.methods,
+    value: c.value,
+    ...(c.setHeader !== undefined ? { setHeader: c.setHeader } : {}),
+  };
 }
 
 export function toNativeConfig(

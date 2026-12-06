@@ -129,12 +129,12 @@ check('credentials forward to the native config with their value', () => {
   const nc = toNativeConfig('m', {
     credentials: [
       { name: 'notion', envVar: 'NOTION_API_KEY', hosts: ['api.notion.com', 'files.notion.com'], value: 'secret_x' },
-      { name: 'github', envVar: 'GITHUB_TOKEN', hosts: ['api.github.com'], methods: ['GET', 'HEAD'] },
+      { name: 'github', envVar: 'GITHUB_TOKEN', hosts: ['api.github.com'], methods: ['GET', 'HEAD'], setHeader: 'authorization' },
     ],
   });
   assert.deepStrictEqual(nc.credentials, [
     { name: 'notion', envVar: 'NOTION_API_KEY', hosts: ['api.notion.com', 'files.notion.com'], methods: undefined, value: 'secret_x' },
-    { name: 'github', envVar: 'GITHUB_TOKEN', hosts: ['api.github.com'], methods: ['GET', 'HEAD'], value: undefined },
+    { name: 'github', envVar: 'GITHUB_TOKEN', hosts: ['api.github.com'], methods: ['GET', 'HEAD'], value: undefined, setHeader: 'authorization' },
   ]);
   assert.strictEqual(toNativeConfig('m', {}).credentials, undefined);
 });

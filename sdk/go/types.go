@@ -324,9 +324,10 @@ type MachineConfig struct {
 }
 
 // CredentialSpec is a credential the workload uses without ever seeing it,
-// like the CLI's --credential. The guest variable EnvVar holds a
-// placeholder; the real value is substituted only in HTTPS requests to
-// Hosts, so no other destination can receive it.
+// like the CLI's --credential. The guest variable EnvVar holds a placeholder;
+// the real value is used only in HTTPS requests to Hosts. SetHeader optionally
+// injects the whole value into that header, even if the workload sends no
+// placeholder there. No other destination can receive it.
 type CredentialSpec struct {
 	// Name is the binding name: 1-64 lowercase letters, digits, - and _. On
 	// the cloud it names the credential stored for your account.
@@ -344,6 +345,9 @@ type CredentialSpec struct {
 	// example GET and HEAD for a read-only token. Every method when empty.
 	// Local only.
 	Methods []string
+	// SetHeader injects the credential value into this request header for
+	// every allowed request. The whole header value is replaced. Local only.
+	SetHeader string
 }
 
 // MachineSummary is one machine as List reports it.

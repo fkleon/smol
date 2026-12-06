@@ -67,6 +67,12 @@ func TestCloudCredentials(t *testing.T) {
 	if !errors.As(err, &smolErr) || smolErr.Code != CodeNotSupported || len(mock.stored) != 0 {
 		t.Fatalf("a method restriction must be refused before anything is stored: %v %v", err, mock.stored)
 	}
+	_, err = Create(ctx, MachineConfig{Image: "alpine", Credentials: []CredentialSpec{
+		{Name: "gh", EnvVar: "GH", Hosts: []string{"github.com"}, SetHeader: "authorization", Value: "Basic token"},
+	}}, opts)
+	if !errors.As(err, &smolErr) || smolErr.Code != CodeNotSupported || len(mock.stored) != 0 {
+		t.Fatalf("set_header must be refused before cloud credentials are stored: %v %v", err, mock.stored)
+	}
 
 	m, err := Create(ctx, MachineConfig{Image: "alpine", Credentials: []CredentialSpec{
 		{Name: "notion", EnvVar: "NOTION_API_KEY", Hosts: []string{"api.notion.com"}, Value: "secret_x"},
@@ -111,6 +117,20 @@ func TestCloudCredentials(t *testing.T) {
 // a binding added live is substituted for a new host, a rotated value is used
 // on the next request, and a removed binding is not substituted.
 // postman-echo checks Basic auth, so its status shows which value reached it.
+func TestSetHeaderCredentialReachesLocalEngine(t *testing.T) {
+	cfg := MachineConfig{Credentials: []CredentialSpec{{
+		Name: "gogs", EnvVar: "GOGS_AUTH", Hosts: []string{"git.example.com"},
+		SetHeader: "authorization", Value: "Basic token",
+	}}}
+	data, err := json.Marshal(toNativeConfig("m", cfg))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), `"set_header":"authorization"`) {
+		t.Fatalf("native config = %s; want set_header", data)
+	}
+}
+
 func TestE2ECredentialsChangeLive(t *testing.T) {
 	requireE2E(t)
 	ctx := context.Background()

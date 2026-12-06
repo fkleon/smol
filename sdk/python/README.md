@@ -483,7 +483,10 @@ m = Machine.create(MachineConfig(
 
 Bind a credential to the hosts it is for. The guest variable holds a
 placeholder, and the real value is substituted only in the headers of HTTPS
-requests to those hosts:
+requests to those hosts. For the local target, `set_header` can inject the
+whole credential value into a named header on each allowed request, even if the
+workload does not send that header. The cloud API does not support `set_header`;
+the SDK rejects it on cloud rather than dropping it:
 
 ```python
 import os
@@ -496,6 +499,12 @@ with Machine.create(MachineConfig(
         env_var="NOTION_API_KEY",
         hosts=["api.notion.com", "files.notion.com"],
         value=os.environ["NOTION_API_KEY"],
+    ), CredentialSpec(
+        name="gogs",
+        env_var="GOGS_AUTH",
+        hosts=["git.example.com"],
+        value=os.environ["GOGS_AUTH"],
+        set_header="authorization",  # full value, for example "Basic …"
     )],
 )) as m:
     m.exec(["sh", "-c", 'curl -H "Authorization: Bearer $NOTION_API_KEY" https://api.notion.com/v1/users/me'])

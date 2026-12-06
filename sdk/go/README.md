@@ -160,15 +160,25 @@ cfg := smol.MachineConfig{
 
 Bind a credential to the hosts it is for. The guest variable holds a
 placeholder; the real value is substituted only in HTTPS requests to those
-hosts, so the workload never sees it:
+hosts, so the workload never sees it. On the local target, `SetHeader` can
+inject the whole value into a named header on every allowed request. This
+includes the case where the workload does not send the header itself. Cloud
+credentials do not support `SetHeader` and are rejected if it is set.
 
 ```go
 m, err := smol.Create(ctx, smol.MachineConfig{
 	Image: "alpine",
-	Credentials: []smol.CredentialSpec{{
-		Name: "notion", EnvVar: "NOTION_API_KEY",
-		Hosts: []string{"api.notion.com"}, Value: os.Getenv("NOTION_API_KEY"),
-	}},
+	Credentials: []smol.CredentialSpec{
+		{
+			Name: "notion", EnvVar: "NOTION_API_KEY",
+			Hosts: []string{"api.notion.com"}, Value: os.Getenv("NOTION_API_KEY"),
+		},
+		{
+			Name: "gogs", EnvVar: "GOGS_AUTH",
+			Hosts: []string{"git.example.com"}, Value: os.Getenv("GOGS_AUTH"),
+			SetHeader: "authorization", // inject the full value, e.g. "Basic …"
+		},
+	},
 }, nil)
 
 // Later, even while it runs; the next request uses the change.

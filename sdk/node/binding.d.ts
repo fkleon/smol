@@ -155,6 +155,8 @@ export interface CredentialConfig {
    * process's own variable named `env_var` is read at each start.
    */
   value?: string
+  /** Inject the whole credential value into this request header (local only). */
+  setHeader?: string
 }
 /** VM resource allocation. */
 export interface VmResourcesConfig {

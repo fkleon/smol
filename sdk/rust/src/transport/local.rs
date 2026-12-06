@@ -1473,6 +1473,15 @@ impl Transport for LocalTransport {
     }
 
     fn set_credentials(&self, credentials: &[crate::config::Credential]) -> Result<()> {
+        if let Some(c) = credentials.iter().find(|c| c.set_header.is_some()) {
+            return Err(Error::new(
+                ErrorKind::NotSupported,
+                format!(
+                    "credential \"{}\": set_header can only be set when a local machine is created",
+                    c.name
+                ),
+            ));
+        }
         if let Some(c) = credentials.iter().find(|c| !c.methods.is_empty()) {
             return Err(Error::new(
                 ErrorKind::NotSupported,

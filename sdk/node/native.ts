@@ -79,6 +79,7 @@ export interface NativeCredential {
   hosts: string[];
   methods?: string[] | undefined;
   value?: string | undefined;
+  setHeader?: string | undefined;
 }
 
 export interface NativeMachineSummary {

@@ -229,6 +229,8 @@ pub struct CredentialConfig {
     /// The value, held in this process's memory only. When unset, this
     /// process's own variable named `env_var` is read at each start.
     pub value: Option<String>,
+    /// Inject the whole credential value into this request header (local only).
+    pub set_header: Option<String>,
 }
 
 /// VM resource allocation.

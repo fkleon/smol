@@ -438,6 +438,16 @@ impl Transport for CloudTransport {
     }
 
     fn set_credentials(&self, credentials: &[crate::config::Credential]) -> Result<()> {
+        if let Some(c) = credentials.iter().find(|c| c.set_header.is_some()) {
+            return Err(Error::new(
+                ErrorKind::NotSupported,
+                format!(
+                    "credential \"{}\": set_header is enforced on the local target only; \\
+                     omit it for a cloud machine",
+                    c.name
+                ),
+            ));
+        }
         if let Some(c) = credentials.iter().find(|c| !c.methods.is_empty()) {
             return Err(Error::new(
                 ErrorKind::NotSupported,

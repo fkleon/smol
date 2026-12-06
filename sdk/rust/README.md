@@ -389,8 +389,9 @@ Machine::builder("build")
 ## Credentials
 
 Bind a credential to the hosts it is for. The guest variable holds a
-placeholder, and the real value is substituted only in the headers of HTTPS
-requests to those hosts:
+placeholder, and the real value is used only in HTTPS request headers to those
+hosts. `set_header` can inject the whole value into a named header even when
+the workload does not send a placeholder there:
 
 ```rust
 use smolmachines::{Credential, Machine};
@@ -402,6 +403,18 @@ let machine = Machine::builder("notes")
             .value(std::env::var("NOTION_API_KEY")?),
     )
     .create()?;
+```
+
+For local machine creation, `.set_header("authorization")` sets the whole
+credential value as that request header on each allowed request. The cloud
+credential API does not support this option, so cloud creates and binding
+changes reject it. The Rust SDK's local `set_credentials` also rejects changing
+`set_header` after machine creation.
+
+```rust
+let gogs = Credential::new("gogs", "GOGS_AUTH", ["git.example.com"])
+    .value("Basic token")
+    .set_header("authorization");
 ```
 
 - Hosts are exact names; list each subdomain.
