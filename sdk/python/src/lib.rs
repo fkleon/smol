@@ -490,6 +490,7 @@ fn credential_policy(
                 .into_iter()
                 .map(|host| host.trim().to_ascii_lowercase())
                 .collect(),
+            allowed_paths: Default::default(),
             injection_location: Default::default(),
             set_header,
             methods: methods.unwrap_or_else(|| {
