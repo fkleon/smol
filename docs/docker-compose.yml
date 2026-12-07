@@ -1,0 +1,57 @@
+# ---------------------------------------------------------------------------
+# Build the Go SDK runtime bundle in a container
+#
+# Prerequisites:
+#   1. smolvm engine repo at /projects/smolvm (git checkout with LFS)
+#   2. smol SDK repo at /projects/smolvm/smol
+#   3. docker + docker compose plugin installed
+#
+# Usage:
+#   cd /projects/smolvm/smol
+#   docker compose up build            # build + run
+#   docker compose run --rm build      # interactive shell
+#   docker compose down                # clean up containers
+#
+# Outputs:
+#   go-runtime/smol-go-runtime-<version>-<platform>.tar.gz
+# ---------------------------------------------------------------------------
+services:
+  build:
+    build:
+      context: ..
+      dockerfile: docs/Dockerfile
+    volumes:
+      # Engine repo (parent of smol/) — provides lib/, Cargo.toml, scripts/
+      - /projects/smolvm:/workspace/engine:ro
+      # This repo (smol/) — provides sdk/go/, scripts/bundle-runtime.sh, docs/
+      - .:/workspace/smol
+      # Rust cargo cache — survives container rebuilds
+      - cargo-cache:/cargo
+      # Go module cache — survives container rebuilds
+      - go-cache:/go/pkg/mod/cache
+      # Build output — mounted to host so the tarball persists after the container exits
+      - ./go-runtime:/workspace/smol/go-runtime
+    environment:
+      # Engine lib dir (per-platform)
+      - SMOLVM_LIB_DIR=/workspace/engine/lib/linux-x86_64
+      # Helper binary built from engine
+      - SMOLVM_HELPER=/workspace/engine/target/release/smolvm
+      # Rootfs tarball location
+      - SMOLVM_ROOTFS_TAR=/tmp/agent-rootfs.tar.zst
+      # Engine repo root (for bundle-native.sh to find entitlements, scripts)
+      - SMOLVM_ENGINE_DIR=/workspace/engine
+      # Prevent cache dir writes that fail in containers
+      - HOME=/tmp
+      # Platform to build for
+      - PLATFORM=linux-x64
+      - ARCH=x86_64
+    # Override entrypoint to run the full build pipeline
+    entrypoint: ["/bin/bash", "/workspace/smol/docs/build-pipeline.sh"]
+    # Clean up on exit (remove container but keep volumes and output)
+    tty: true
+
+volumes:
+  cargo-cache:
+    name: smol-cargo-cache
+  go-cache:
+    name: smol-go-cache
